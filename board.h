@@ -20,6 +20,11 @@ private:
 
     vector<vector<Cell>> grid;
 
+    
+    vector<vector<int>> rowReqs;  // rowReqs[color][row] = required count
+    vector<vector<int>> colReqs;  // colReqs[color][col] = required count
+    int numColors;
+
 public:
 
     // constructor
@@ -41,7 +46,15 @@ public:
             vector<Cell>(cols)
         );
     }
-
+    void setRequirements(
+        vector<vector<int>> rReqs,
+        vector<vector<int>> cReqs,
+        int colors
+    ) {
+        rowReqs = rReqs;
+        colReqs = cReqs;
+        numColors = colors;
+    }
     // check inside board
     bool isInside(
         int row,
@@ -179,40 +192,58 @@ public:
     // print board
     void printBoard() const {
 
+        // count how many cells of each color are currently filled per row/col
+        vector<vector<int>> rowCount(numColors, vector<int>(rows, 0));
+        vector<vector<int>> colCount(numColors, vector<int>(cols, 0));
+    
         for(int i = 0; i < rows; i++) {
-
             for(int j = 0; j < cols; j++) {
-
-                // blocked
-                if(grid[i][j].blocked) {
-
-                    cout << "X ";
-                }
-
-                // locked
-                else if(grid[i][j].locked) {
-
-                    cout << "= ";
-                }
-
-                // occupied
-                else if(grid[i][j].occupied) {
-
-                    cout
-                        << grid[i][j].partID
-                        << " ";
-                }
-
-                // empty
-                else {
-
-                    cout << "_ ";
+                int c = grid[i][j].color;
+                if(c >= 0) {
+                    rowCount[c][i]++;
+                    colCount[c][j]++;
                 }
             }
-
+        }
+    
+        // print col requirements on top
+        // one line per color
+        for(int color = 0; color < numColors; color++) {
+            cout << "     ";  // indent to align with board
+            for(int j = 0; j < cols; j++) {
+                int remaining = colReqs[color][j] - colCount[color][j];
+                cout << "c" << color << ":" << remaining << " ";
+            }
+            cout << endl;
+        }
+    
+        cout << "     ";
+        for(int j = 0; j < cols; j++) cout << "---- ";
+        cout << endl;
+    
+        // print each board row + row requirements on the right
+        for(int i = 0; i < rows; i++) {
+    
+            // board cells
+            cout << "  ";
+            for(int j = 0; j < cols; j++) {
+                if(grid[i][j].blocked)       cout << "  X  ";
+                else if(grid[i][j].locked)   cout << "  =  ";
+                else if(grid[i][j].occupied) cout << "  " << grid[i][j].partID << "  ";
+                else                         cout << "  _  ";
+            }
+    
+            // row requirements on the right
+            cout << " |";
+            for(int color = 0; color < numColors; color++) {
+                int remaining = rowReqs[color][i] - rowCount[color][i];
+                cout << " c" << color << ":" << remaining;
+            }
+    
             cout << endl;
         }
     }
+      
 
     // set blocked cell
     void setBlocked(
@@ -241,6 +272,41 @@ public:
 
             grid[row][col].color = color;
         }
+    }
+
+    bool checkWin() const {
+
+        // count each color per row and col
+        vector<vector<int>> rowCount(
+            numColors, vector<int>(rows, 0)
+        );
+        vector<vector<int>> colCount(
+            numColors, vector<int>(cols, 0)
+        );
+    
+        for(int i = 0; i < rows; i++) {
+            for(int j = 0; j < cols; j++) {
+                int c = grid[i][j].color;
+                if(c >= 0) {
+                    rowCount[c][i]++;
+                    colCount[c][j]++;
+                }
+            }
+        }
+    
+        // check against requirements
+        for(int color = 0; color < numColors; color++) {
+            for(int i = 0; i < rows; i++) {
+                if(rowCount[color][i] != rowReqs[color][i])
+                    return false;
+            }
+            for(int j = 0; j < cols; j++) {
+                if(colCount[color][j] != colReqs[color][j])
+                    return false;
+            }
+        }
+    
+        return true;
     }
 };
 

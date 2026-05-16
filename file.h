@@ -1,5 +1,3 @@
-// ========================= FileManager.h =========================
-
 #ifndef FILEMANAGER_H
 #define FILEMANAGER_H
 
@@ -26,78 +24,47 @@ public:
         ifstream fin(filename);
 
         if(!fin) {
-
-            cout
-                << "Cannot open file: "
-                << filename
-                << endl;
-
+            cout << "Cannot open file: " << filename << endl;
             return;
         }
 
-        int C;
-        int M;
-        int N;
-
+        int C, M, N;
         fin >> C >> M >> N;
 
-        // create board
         board = Board(M, N);
 
-        // requirements
-        // currently only skip reading
-        // later can save into board
+        // read requirements and store them
+        vector<vector<int>> rowReqs(C, vector<int>(M));
+        vector<vector<int>> colReqs(C, vector<int>(N));
 
         for(int color = 0; color < C; color++) {
 
-            // row requirements
-            for(int i = 0; i < M; i++) {
+            for(int i = 0; i < M; i++)
+                fin >> rowReqs[color][i];
 
-                int temp;
+            for(int i = 0; i < N; i++)
+                fin >> colReqs[color][i];
 
-                fin >> temp;
-            }
-
-            // col requirements
-            for(int i = 0; i < N; i++) {
-
-                int temp;
-
-                fin >> temp;
-            }
-
-            // locked cells
             int X1;
-
             fin >> X1;
 
             for(int i = 0; i < X1; i++) {
-
-                int r;
-                int c;
-
+                int r, c;
                 fin >> r >> c;
-
-                board.setLocked(
-                    r,
-                    c,
-                    color
-                );
+                board.setLocked(r, c, color);
             }
         }
 
+        // pass requirements to board
+        board.setRequirements(rowReqs, colReqs, C);
+
         // blocked cells
         int X2;
-
         fin >> X2;
 
         for(int i = 0; i < X2; i++) {
-
-            int r;
-            int c;
-
+            int r, c;
             fin >> r >> c;
-
             board.setBlocked(r, c);
         }
 
@@ -106,48 +73,24 @@ public:
 
         while(true) {
 
-            int color;
-            int rows;
-            int cols;
-
+            int color, rows, cols;
             fin >> color >> rows >> cols;
 
-            if(fin.fail()) {
+            if(fin.fail()) break;
 
-                break;
-            }
+            vector<vector<int>> shape(rows, vector<int>(cols));
 
-            vector<vector<int>> shape(
-                rows,
-                vector<int>(cols)
-            );
-
-            for(int i = 0; i < rows; i++) {
-
-                for(int j = 0; j < cols; j++) {
-
+            for(int i = 0; i < rows; i++)
+                for(int j = 0; j < cols; j++)
                     fin >> shape[i][j];
-                }
-            }
 
-            Part newPart(
-                id,
-                color,
-                rows,
-                cols,
-                shape
-            );
-
-            parts.push_back(newPart);
-
+            parts.push_back(Part(id, color, rows, cols, shape));
             id++;
         }
 
         fin.close();
 
-        cout
-            << "Level loaded successfully."
-            << endl;
+        cout << "Level loaded successfully." << endl;
     }
 };
 

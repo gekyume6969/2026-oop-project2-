@@ -25,20 +25,13 @@ public:
 
     // start game
     void start() {
-
         string filename;
-
-        cout
-            << "Enter level file path: ";
-
-        cin >> filename;
-
-        FileManager::loadLevel(
-            filename,
-            board,
-            parts
-        );
-
+        cout << "Enter level file path: ";
+        getline(cin, filename);              // reads the whole line, spaces included
+    
+        FileManager::loadLevel(filename, board, parts);
+        cin.clear();
+        cin.ignore(10000, '\n');
         gameLoop();
     }
 
@@ -79,7 +72,15 @@ public:
                 continue;
             }
 
+            // after returning from controlPart
             controlPart(parts[choice]);
+
+            if(board.checkWin()) {
+                cout << endl;
+                board.printBoard();
+                cout << "Puzzle solved!" << endl;
+                break;
+            }
         }
     }
 
